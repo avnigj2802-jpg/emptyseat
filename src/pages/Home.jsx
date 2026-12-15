@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../supabaseClient'
 import AreaCard from '../components/AreaCard.jsx'
 
 const ORDER = [
