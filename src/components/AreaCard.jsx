@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 function AreaCard({ area }) {
   const percentFree = Math.round((area.free / area.total) * 100)
 
@@ -10,7 +11,7 @@ function AreaCard({ area }) {
   if (area.kind === 'charging') unit = 'spots'
 
   return (
-    <div className="card">
+    <Link to={`/area/${area.id}`} className="card">
       <div className="card-top">
         <h3>{area.name}</h3>
         <span className="tag">{area.silent ? 'Silent' : 'Group talk OK'}</span>
@@ -22,7 +23,7 @@ function AreaCard({ area }) {
         <div className={`bar-fill ${level}`} style={{ width: `${percentFree}%` }}></div>
       </div>
       <p className="hours">Open until {area.closes}</p>
-    </div>
+    </Link>
   )
 }
 
