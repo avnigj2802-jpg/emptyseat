@@ -34,7 +34,6 @@ function AreaPage() {
 
   const freeCount = spaces.filter((s) => s.status === 'free').length
 
-  // group seats by table number
   const tables = {}
   spaces.forEach((s) => {
     if (!tables[s.table_no]) tables[s.table_no] = []

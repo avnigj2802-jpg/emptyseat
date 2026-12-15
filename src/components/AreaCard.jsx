@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+
 function AreaCard({ area }) {
-  const percentFree = Math.round((area.free / area.total) * 100)
+  const percentFree = area.total === 0 ? 0 : Math.round((area.free / area.total) * 100)
 
   let level = 'good'
   if (percentFree < 50) level = 'medium'
