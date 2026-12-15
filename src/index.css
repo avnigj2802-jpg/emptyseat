@@ -272,3 +272,104 @@ a.card {
   .floor-tabs { margin: 8px 0 4px; }
   .plan { max-height: calc(100vh - 140px); }
 }
+.dot.mine { background: #2f6fed; }
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 700px), (orientation: landscape) {
+  .tables-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.table-block {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.chair-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  width: 100%;
+}
+
+.chair {
+  flex: 1;
+  min-width: 0;
+  max-width: 34px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 9px 9px 4px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+
+.chair.free { background: var(--green); }
+.chair.reserved { background: var(--yellow); }
+.chair.occupied { background: var(--red); }
+.chair.selected { background: #2f6fed; outline: 3px solid #bcd0fa; }
+.chair:disabled { opacity: 0.5; cursor: not-allowed; }
+.chair.free:hover { filter: brightness(1.1); }
+
+.table-top {
+  width: 100%;
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 8px;
+  background: #ead9c4;
+  color: #5b4630;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.notice {
+  background: #fff3cd;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  font-size: 0.9rem;
+}
+
+.app.has-sheet { padding-bottom: 220px; }
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--card);
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.sheet-top { display: flex; justify-content: space-between; align-items: center; }
+.sheet-close { border: none; background: transparent; font-size: 1.1rem; cursor: pointer; color: var(--muted); }
+.sheet-line { margin: 8px 0; font-size: 0.9rem; color: var(--muted); }
+.sheet-line select { font-size: 0.9rem; padding: 2px 4px; }
+
+.reserve-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
