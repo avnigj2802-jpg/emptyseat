@@ -206,3 +206,69 @@ a.card {
 .pill.free { background: var(--green); }
 .pill.reserved { background: var(--yellow); }
 .pill.occupied { background: var(--red); }
+.app.wide { max-width: 1000px; }
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.free-badge {
+  background: var(--card);
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.free-badge strong { color: var(--green); font-size: 1.2rem; }
+
+.floor-tabs { display: flex; gap: 8px; margin: 16px 0 8px; }
+
+.tab {
+  border: 1px solid #d5d9e0;
+  background: var(--card);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+.rotate-hint { display: none; margin: 4px 0 8px; font-size: 0.85rem; color: var(--muted); }
+@media (orientation: portrait) and (max-width: 700px) {
+  .rotate-hint { display: block; }
+}
+
+.plan-wrap {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.plan { width: 100%; height: auto; display: block; }
+.plan text { font-family: system-ui, sans-serif; font-size: 13px; fill: var(--text); pointer-events: none; }
+.plan text.title { font-size: 15px; font-weight: 600; }
+.plan text.small { font-size: 12px; fill: var(--muted); }
+
+.plan .zone { cursor: pointer; outline: none; }
+.plan .zone rect { stroke-width: 1.5; transition: stroke-width 0.15s; }
+.plan .zone:hover rect, .plan .zone:focus rect { stroke-width: 3.5; }
+.plan .zone.good rect { fill: #dff3e7; stroke: var(--green); }
+.plan .zone.medium rect { fill: #fbf0cf; stroke: var(--yellow); }
+.plan .zone.low rect { fill: #f9dcdc; stroke: var(--red); }
+.plan .zone.none rect { fill: #eceef1; stroke: #b8bec9; }
+.plan .lobby rect { fill: #eef0f3; stroke: #b8bec9; stroke-width: 1.5; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .app.wide { padding: 8px 16px; }
+  .home-header h1 { font-size: 1.1rem; }
+  .home-header .subtitle { display: none; }
+  .floor-tabs { margin: 8px 0 4px; }
+  .plan { max-height: calc(100vh - 140px); }
+}

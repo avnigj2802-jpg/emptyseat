@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import AreaCard from '../components/AreaCard.jsx'
-
-const ORDER = [
-  'reading_east',
-  'reading_west',
-  'central_library',
-  'thinking_rooms',
-  'first_floor',
-  'charging_spots',
-]
+import GroundPlan from '../components/GroundPlan.jsx'
 
 function formatTime(t) {
   const hour = parseInt(t.split(':')[0], 10)
@@ -20,6 +12,8 @@ function formatTime(t) {
 
 function Home() {
   const [areas, setAreas] = useState([])
+  const [rooms, setRooms] = useState([])
+  const [floor, setFloor] = useState('ground')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -29,6 +23,7 @@ function Home() {
       const spacesResult = await supabase
         .from('spaces_live')
         .select('id, area_id, status')
+        .order('id')
 
       if (areasResult.error || spacesResult.error) {
         setError((areasResult.error || spacesResult.error).message)
@@ -50,8 +45,8 @@ function Home() {
         }
       })
 
-      combined.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id))
       setAreas(combined)
+      setRooms(spacesResult.data.filter((s) => s.area_id === 'thinking_rooms'))
       setLoading(false)
     }
 
@@ -61,34 +56,61 @@ function Home() {
   if (loading) return <div className="app"><p>Loading...</p></div>
   if (error) return <div className="app"><p>Error: {error}</p></div>
 
+  const stats = {}
+  areas.forEach((a) => {
+    stats[a.id] = a
+  })
+
   const seatAreas = areas.filter((a) => a.kind === 'seating')
   const freeSeats = seatAreas.reduce((sum, a) => sum + a.free, 0)
   const totalSeats = seatAreas.reduce((sum, a) => sum + a.total, 0)
-
-  const groundAreas = areas.filter((a) => a.floor === 'ground')
   const firstAreas = areas.filter((a) => a.floor === 'first')
 
   return (
-    <div className="app">
-      <header>
-        <h1>emptyseat</h1>
-        <p className="subtitle">Library seat availability</p>
+    <div className="app wide">
+      <header className="home-header">
+        <div>
+          <h1>emptyseat</h1>
+          <p className="subtitle">Library seat availability</p>
+        </div>
+        <div className="free-badge">
+          <strong>{freeSeats}</strong> of {totalSeats} seats free
+        </div>
       </header>
 
-      <section className="summary">
-        <div className="big">{freeSeats}</div>
-        <p>of {totalSeats} seats free right now</p>
-      </section>
+      <div className="floor-tabs">
+        <button
+          className={floor === 'ground' ? 'tab active' : 'tab'}
+          onClick={() => setFloor('ground')}
+        >
+          Ground floor
+        </button>
+        <button
+          className={floor === 'first' ? 'tab active' : 'tab'}
+          onClick={() => setFloor('first')}
+        >
+          First floor
+        </button>
+      </div>
 
-      <h2 className="floor-title">Ground Floor</h2>
-      {groundAreas.map((area) => (
-        <AreaCard key={area.id} area={area} />
-      ))}
+      <p className="rotate-hint">Tip: rotate your phone for a bigger plan</p>
 
-      <h2 className="floor-title">First Floor</h2>
-      {firstAreas.map((area) => (
-        <AreaCard key={area.id} area={area} />
-      ))}
+      {floor === 'ground' ? (
+        <div className="plan-wrap">
+          <GroundPlan stats={stats} rooms={rooms} />
+          <div className="legend">
+            <span><span className="dot free"></span>Plenty free</span>
+            <span><span className="dot reserved"></span>Filling up</span>
+            <span><span className="dot occupied"></span>Almost full</span>
+          </div>
+        </div>
+      ) : (
+        <div>
+          {firstAreas.map((area) => (
+            <AreaCard key={area.id} area={area} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
