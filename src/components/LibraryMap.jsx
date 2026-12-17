@@ -455,7 +455,7 @@ function LibraryMap({
 
               {ROOM_SPOTS.map((r, i) => {
                 const room = thinking[i]
-                const lv = !room ? 'none' : room.status === 'free' ? 'good' : 'low'
+                    const lv = !room ? 'none' : room.status === 'free' ? 'good' : room.status === 'reserved' ? 'medium' : 'low'
                 return (
                   <g key={i} data-act="list" data-a="thinking_rooms">
                     <rect x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx="4" fill={TINT[lv]} stroke={EDGE[lv]} strokeWidth="1.5" />

@@ -86,8 +86,7 @@ function BookingSheet({ space, area, onClose, onBooked, onTaken }) {
     setBusy(false)
 
     if (error) {
-      if (error.code === '23P01') onTaken()
-      else setMessage(error.message)
+        setMessage(error.code + ': ' + error.message)
       return
     }
     onBooked()
