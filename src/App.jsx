@@ -1,15 +1,22 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
-import AreaPage from './pages/Areapage'
+import { AuthProvider } from './AuthContext.jsx'
+import AccountBar from './components/AccountBar.jsx'
+import Home from './pages/Home.jsx'
+import AreaPage from './pages/AreaPage.jsx'
+import Login from './pages/Login.jsx'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/area/:areaId" element={<AreaPage />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <AccountBar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/area/:areaId" element={<AreaPage />} />
+          <Route path="/login" element={<Login />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

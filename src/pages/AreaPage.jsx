@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
+import { useAuth } from '../AuthContext.jsx'
 
 const DURATIONS = [30, 60, 120, 240]
 
@@ -49,6 +50,8 @@ function TableBlock({ tableNo, seats, selectedId, onPick }) {
 
 function AreaPage() {
   const { areaId } = useParams()
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const [area, setArea] = useState(null)
   const [spaces, setSpaces] = useState([])
   const [selected, setSelected] = useState(null)
@@ -79,13 +82,11 @@ function AreaPage() {
     load()
   }, [areaId, reloadKey])
 
-  async function handleReserve() {
+    async function handleReserve() {
     setNotice(null)
-    const { data } = await supabase.auth.getSession()
-    const user = data.session ? data.session.user : null
 
     if (!user) {
-      setNotice('Login comes in the next step. After that, this button will book your seat.')
+      navigate('/login', { state: { from: `/area/${areaId}` } })
       return
     }
 
@@ -102,7 +103,13 @@ function AreaPage() {
     setBusy(false)
 
     if (insertError) {
-      setNotice('Could not reserve: ' + insertError.message)
+      if (insertError.code === '23P01') {
+        setNotice('Someone just took this seat. Please pick another one.')
+        setSelected(null)
+        setReloadKey((k) => k + 1)
+      } else {
+        setNotice('Could not reserve: ' + insertError.message)
+      }
       return
     }
 
@@ -194,7 +201,7 @@ function AreaPage() {
             · until {timeText(new Date(Date.now() + minutes * 60000))}
           </p>
           <button className="reserve-btn" onClick={handleReserve}>
-            {busy ? 'Reserving...' : 'Reserve this seat'}
+             {busy ? 'Reserving...' : user ? 'Reserve this seat' : 'Log in to reserve'}
           </button>
         </div>
       )}
