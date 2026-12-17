@@ -429,3 +429,25 @@ a.card {
 .auth-msg.ok { background: #dff3e7; color: #1b5e3a; }
 
 .auth-switch { margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+.booking-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.booking-seat { font-size: 1.2rem; font-weight: 600; margin: 10px 0 2px; }
+.countdown { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: #fff3cd; font-size: 0.9rem; }
+.countdown.ok { background: #dff3e7; color: #1b5e3a; }
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row .reserve-btn { margin-top: 0; }
+.btn-secondary {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #d5d9e0;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+} 

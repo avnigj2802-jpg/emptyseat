@@ -11,6 +11,7 @@ function AccountBar() {
     <div className="account-bar">
       {user ? (
         <>
+          <Link to="/my-booking" className="link-btn">My booking</Link>
           <span className="account-email">{user.email}</span>
           <button className="link-btn" onClick={signOut}>Log out</button>
         </>

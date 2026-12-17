@@ -64,6 +64,7 @@ function AreaPage() {
 
   useEffect(() => {
     async function load() {
+      await supabase.rpc('release_no_shows')
       const areaRes = await supabase.from('areas').select('*').eq('id', areaId).single()
       const spacesRes = await supabase
         .from('spaces_live')

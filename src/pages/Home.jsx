@@ -19,6 +19,7 @@ function Home() {
 
   useEffect(() => {
     async function loadData() {
+      await supabase.rpc('release_no_shows')
       const areasResult = await supabase.from('areas').select('*')
       const spacesResult = await supabase
         .from('spaces_live')
