@@ -1,35 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { useAuth } from '../AuthContext.jsx'
 import LibraryMap from '../components/LibraryMap.jsx'
-
-const DURATIONS = [30, 60, 120, 240]
-
-function pad(n) {
-  return String(n).padStart(2, '0')
-}
-
-function timeText(date) {
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-function durationText(m) {
-  if (m < 60) return `${m} min`
-  const h = m / 60
-  return `${h} hour${h > 1 ? 's' : ''}`
-}
+import BookingSheet from '../components/BookingSheet.jsx'
 
 function Home() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [areas, setAreas] = useState([])
   const [spaces, setSpaces] = useState([])
   const [floor, setFloor] = useState('ground')
   const [selected, setSelected] = useState(null)
-  const [minutes, setMinutes] = useState(60)
   const [notice, setNotice] = useState(null)
-  const [busy, setBusy] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -59,42 +40,6 @@ function Home() {
   function pickSeat(seat) {
     setSelected(seat)
     setNotice(null)
-  }
-
-  async function handleReserve() {
-    setNotice(null)
-
-    if (!user) {
-      navigate('/login', { state: { from: '/' } })
-      return
-    }
-
-    const start = new Date()
-    const end = new Date(start.getTime() + minutes * 60000)
-
-    setBusy(true)
-    const { error: insertError } = await supabase.from('reservations').insert({
-      space_id: selected.id,
-      user_id: user.id,
-      start_time: start.toISOString(),
-      end_time: end.toISOString(),
-    })
-    setBusy(false)
-
-    if (insertError) {
-      if (insertError.code === '23P01') {
-        setNotice('Someone just took this seat. Please pick another one.')
-        setSelected(null)
-        setReloadKey((k) => k + 1)
-      } else {
-        setNotice('Could not reserve: ' + insertError.message)
-      }
-      return
-    }
-
-    setSelected(null)
-    setNotice('Seat reserved. Open My booking to see it.')
-    setReloadKey((k) => k + 1)
   }
 
   if (loading) return <div className="app"><p>Loading...</p></div>
@@ -136,7 +81,6 @@ function Home() {
   const totalSeats = seatAreas.reduce((sum, a) => sum + stats[a.id].total, 0)
 
   const selArea = selected ? areaById[selected.area_id] : null
-  const options = selArea ? DURATIONS.filter((m) => m <= selArea.max_booking_minutes) : DURATIONS
 
   return (
     <div className={selected ? 'app wide has-sheet' : 'app wide'}>
@@ -186,28 +130,23 @@ function Home() {
         <span><span className="dot mine"></span>Your pick</span>
       </div>
 
-      {selected && (
-        <div className="sheet">
-          <div className="sheet-top">
-            <strong>Table {selected.table_no} · Seat {selected.seat_no}</strong>
-            <button className="sheet-close" onClick={() => setSelected(null)}>✕</button>
-          </div>
-          <p className="sheet-line">
-            {selArea ? selArea.name : ''} · {selected.has_power ? 'Power socket at this table' : 'No power socket'}
-          </p>
-          <p className="sheet-line">
-            For{' '}
-            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {options.map((m) => (
-                <option key={m} value={m}>{durationText(m)}</option>
-              ))}
-            </select>{' '}
-            · until {timeText(new Date(Date.now() + minutes * 60000))}
-          </p>
-          <button className="reserve-btn" onClick={handleReserve}>
-            {busy ? 'Reserving...' : user ? 'Reserve this seat' : 'Log in to reserve'}
-          </button>
-        </div>
+      {selected && selArea && (
+        <BookingSheet
+          key={selected.id}
+          space={selected}
+          area={selArea}
+          onClose={() => setSelected(null)}
+          onBooked={() => {
+            setSelected(null)
+            setNotice('Seat reserved. Open My booking to see it and scan the QR code when you arrive.')
+            setReloadKey((k) => k + 1)
+          }}
+          onTaken={() => {
+            setSelected(null)
+            setNotice('Someone just took this seat. Please pick another one.')
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
     </div>
   )

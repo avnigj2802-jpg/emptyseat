@@ -459,3 +459,134 @@ function LibraryMap({
                 return (
                   <g key={i} data-act="list" data-a="thinking_rooms">
                     <rect x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx="4" fill={TINT[lv]} stroke={EDGE[lv]} strokeWidth="1.5" />
+                    <text
+                      x={r[0] + r[2] / 2} y={r[1] + r[3] / 2} textAnchor="middle"
+                      dominantBaseline="central" fontSize="12" fill="#1c1f26" fontFamily={FONT} style={NOCLICK}
+                    >
+                      {i + 1}
+                    </text>
+                  </g>
+                )
+              })}
+
+              <rect x="250" y="250" width="180" height="94" rx="8" fill="#eef0f3" stroke="#b8bec9" strokeWidth="1.5" style={NOCLICK} />
+              <line x1="340" y1="386" x2="340" y2="352" stroke="#9aa1ad" strokeWidth="1.5" markerEnd="url(#ah)" style={NOCLICK} />
+
+              <g data-l0="1" fontFamily={FONT} style={NOCLICK}>
+                <text x="340" y="64" textAnchor="middle" fontSize="12" fill="#6b7280">
+                  Thinking rooms · {thinkingFree} of {thinking.length} free
+                </text>
+                <text x="129" y="196" textAnchor="middle" fontSize="14" fontWeight="600" fill="#1c1f26">Reading room</text>
+                <text x="129" y="216" textAnchor="middle" fontSize="14" fontWeight="600" fill="#1c1f26">West</text>
+                <text x="129" y="238" textAnchor="middle" fontSize="13" fill="#4b5260">{st('reading_west').free} free</text>
+                <text x="551" y="196" textAnchor="middle" fontSize="14" fontWeight="600" fill="#1c1f26">Reading room</text>
+                <text x="551" y="216" textAnchor="middle" fontSize="14" fontWeight="600" fill="#1c1f26">East</text>
+                <text x="551" y="238" textAnchor="middle" fontSize="13" fill="#4b5260">{st('reading_east').free} free</text>
+                <text x="340" y="160" textAnchor="middle" fontSize="15" fontWeight="600" fill="#1c1f26">Central library</text>
+                <text x="340" y="182" textAnchor="middle" fontSize="13" fill="#4b5260">
+                  {st('central_library').free} of {st('central_library').total} free
+                </text>
+                <text x="340" y="297" textAnchor="middle" fontSize="13" fill="#6b7280">Lobby</text>
+                <text x="340" y="406" textAnchor="middle" fontSize="12" fill="#6b7280">Entrance</text>
+              </g>
+            </>
+          )}
+
+          {floor === 'first' && (
+            <>
+              {(() => {
+                const lv = levelOf(st('first_floor').free, st('first_floor').total)
+                return (
+                  <g data-act="area" data-a="first_floor">
+                    <circle cx="300" cy="215" r="150" fill={TINT[lv]} stroke={EDGE[lv]} strokeWidth="1.5" />
+                  </g>
+                )
+              })()}
+              <circle cx="300" cy="215" r="46" fill="#f4f6f9" style={NOCLICK} />
+              <text x="300" y="211" textAnchor="middle" fontSize="11" fontWeight="600" fill="#1c1f26" fontFamily={FONT} style={NOCLICK}>
+                First Floor
+              </text>
+              <text x="300" y="228" textAnchor="middle" fontSize="8.5" fill="#6b7280" fontFamily={FONT} style={NOCLICK}>
+                {st('first_floor').free} of {st('first_floor').total} free
+              </text>
+
+              {(() => {
+                const lv = levelOf(chargingFree, charging.length)
+                return (
+                  <g data-act="list" data-a="charging_spots">
+                    <rect x="500" y="88" width="120" height="272" rx="10" fill={TINT[lv]} stroke={EDGE[lv]} strokeWidth="1.5" />
+                    {charging.slice(0, 10).map((s, i) => {
+                      let fill = GREEN
+                      if (s.status === 'reserved') fill = AMBER
+                      if (s.status === 'occupied') fill = RED
+                      return (
+                        <g key={s.id}>
+                          <circle cx={530 + (i % 2) * 60} cy={150 + Math.floor(i / 2) * 42} r="11" fill={fill} />
+                          <text
+                            x={530 + (i % 2) * 60} y={150 + Math.floor(i / 2) * 42} textAnchor="middle"
+                            dominantBaseline="central" fontSize="9" fontWeight="700" fill="#fff" fontFamily={FONT} style={NOCLICK}
+                          >
+                            {i + 1}
+                          </text>
+                        </g>
+                      )
+                    })}
+                  </g>
+                )
+              })()}
+              <g data-l0="1" fontFamily={FONT} style={NOCLICK}>
+                <text x="560" y="112" textAnchor="middle" fontSize="13" fontWeight="600" fill="#1c1f26">Charging spots</text>
+                <text x="560" y="348" textAnchor="middle" fontSize="12" fill="#4b5260">
+                  {chargingFree} of {charging.length} free
+                </text>
+              </g>
+            </>
+          )}
+
+          {seatAreas.map((id) => (
+            <g key={'pods-' + id} data-pods={id} fontFamily={FONT}>
+              {(tablesByArea[id] || []).map((t, i) =>
+                pods[id][i] ? <Pod key={t.tableNo} areaId={id} pod={pods[id][i]} table={t} /> : null
+              )}
+            </g>
+          ))}
+
+          {seatAreas.filter((id) => ZONE_HEADER[id]).map((id) => {
+            const [hx, hy, name] = ZONE_HEADER[id]
+            return (
+              <text
+                key={'hdr-' + id} data-hdr={id} x={hx} y={hy} textAnchor="middle"
+                fontSize={id === 'central_library' ? 6.5 : 6} fontWeight="600" fill="#1c1f26"
+                fontFamily={FONT} style={NOCLICK}
+              >
+                {name} · {st(id).free} of {st(id).total} free
+              </text>
+            )
+          })}
+
+          {seatAreas.map((id) =>
+            (tablesByArea[id] || []).map((t, i) => {
+              const pod = pods[id][i]
+              if (!pod) return null
+              return (
+                <g
+                  key={`d-${id}-${t.tableNo}`}
+                  data-detail={`${id}:${t.tableNo}`}
+                  transform={`translate(${pod.x.toFixed(2)} ${pod.y.toFixed(2)})`}
+                  fontFamily={FONT}
+                >
+                  {pod.r
+                    ? <RoundDetail table={t} selectedId={selectedId} />
+                    : <RectDetail table={t} selectedId={selectedId} />}
+                </g>
+              )
+            })
+          )}
+        </svg>
+      </div>
+      <p className="map-hint">{hint}</p>
+    </div>
+  )
+}
+
+export default LibraryMap

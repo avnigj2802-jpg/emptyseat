@@ -500,3 +500,14 @@ a.card {
 .zoommap [data-act] { cursor: pointer; }
 .zoommap [data-act="chair-taken"] { cursor: not-allowed; }
 .map-hint { margin: 8px 2px 0; font-size: 0.85rem; color: var(--muted); }
+.book-btn {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.unavail { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
