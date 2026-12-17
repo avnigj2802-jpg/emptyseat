@@ -451,3 +451,17 @@ a.card {
   font-size: 1rem;
   cursor: pointer;
 } 
+.link-as-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  flex: 1;
+}
+.scan-hint {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e8effd;
+  color: #1c3d86;
+  font-size: 0.9rem;
+}

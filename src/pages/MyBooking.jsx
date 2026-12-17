@@ -109,17 +109,15 @@ function MyBooking() {
               {clock(b.start_time)} to {clock(b.end_time)}
             </p>
 
-            {b.status === 'reserved' && (
-              <p className="countdown">
-                {msLeftToCheckIn > 0
-                  ? `Check in within ${countdown(msLeftToCheckIn)} or the seat is released`
-                  : 'Check-in time is over. Your seat is being released.'}
-              </p>
-            )}
+            
             {b.status === 'checked_in' && (
               <p className="countdown ok">Time left: {countdown(end - now)}</p>
             )}
-
+                        {b.status === 'reserved' && msLeftToCheckIn > 0 && (
+              <p className="scan-hint">
+                To check in, scan the QR code on your seat with your phone camera.
+              </p>
+            )}
             <div className="btn-row">
               {b.status === 'reserved' && msLeftToCheckIn > 0 && (
                 <button className="reserve-btn" onClick={() => changeStatus(b.id, 'checked_in')}>

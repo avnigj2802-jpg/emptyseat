@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx'
 import AreaPage from './pages/AreaPage.jsx'
 import Login from './pages/Login.jsx'
 import MyBooking from './pages/MyBooking.jsx'
+import CheckIn from './pages/CheckIn.jsx'
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/area/:areaId" element={<AreaPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/my-booking" element={<MyBooking />} />
+          <Route path="/checkin/:token" element={<CheckIn />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
