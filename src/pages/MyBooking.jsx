@@ -48,7 +48,7 @@ function MyBooking() {
 
       const { data, error: loadError } = await supabase
         .from('reservations')
-        .select('id, start_time, end_time, status, spaces(label, table_no, seat_no, areas(name))')
+        .select('id, start_time, end_time, status, group_size, spaces(label, table_no, seat_no, areas(name))')
         .eq('user_id', userId)
         .in('status', ['reserved', 'checked_in'])
         .gt('end_time', new Date().toISOString())
@@ -102,9 +102,12 @@ function MyBooking() {
                 {b.status === 'checked_in' ? 'Checked in' : 'Waiting for check-in'}
               </span>
             </div>
-            <p className="booking-seat">
-              Table {space ? space.table_no : ''} · Seat {space ? space.seat_no : ''}
+              <p className="booking-seat">
+                {space && space.table_no
+                  ? `Table ${space.table_no} · Seat ${space.seat_no}`
+                  :space ? space.label : ''}
             </p>
+            {b.group_size > 1 && <p className="hours">Group of {b.group_size}</p>}
             <p className="hours">
               {clock(b.start_time)} to {clock(b.end_time)}
             </p>

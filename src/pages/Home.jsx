@@ -1,74 +1,89 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import AreaCard from '../components/AreaCard.jsx'
-import GroundPlan from '../components/GroundPlan.jsx'
-
-function formatTime(t) {
-  const hour = parseInt(t.split(':')[0], 10)
-  const suffix = hour >= 12 ? 'PM' : 'AM'
-  const hour12 = hour % 12 === 0 ? 12 : hour % 12
-  return `${hour12} ${suffix}`
-}
+import LibraryMap from '../components/LibraryMap.jsx'
+import BookingSheet from '../components/BookingSheet.jsx'
 
 function Home() {
+  const navigate = useNavigate()
   const [areas, setAreas] = useState([])
-  const [rooms, setRooms] = useState([])
+  const [spaces, setSpaces] = useState([])
   const [floor, setFloor] = useState('ground')
+  const [selected, setSelected] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    async function loadData() {
+    async function load() {
       await supabase.rpc('release_no_shows')
-      const areasResult = await supabase.from('areas').select('*')
-      const spacesResult = await supabase
-        .from('spaces_live')
-        .select('id, area_id, status')
-        .order('id')
+      const areasRes = await supabase.from('areas').select('*')
+      const spacesRes = await supabase.from('spaces_live').select('*').order('id')
 
-      if (areasResult.error || spacesResult.error) {
-        setError((areasResult.error || spacesResult.error).message)
-        setLoading(false)
-        return
+      if (areasRes.error || spacesRes.error) {
+        setError((areasRes.error || spacesRes.error).message)
+      } else {
+        setAreas(areasRes.data)
+        setSpaces(spacesRes.data)
       }
-
-      const combined = areasResult.data.map((a) => {
-        const spacesHere = spacesResult.data.filter((s) => s.area_id === a.id)
-        return {
-          id: a.id,
-          name: a.name,
-          floor: a.floor,
-          kind: a.kind,
-          silent: a.is_silent,
-          closes: formatTime(a.closes_at),
-          total: spacesHere.length,
-          free: spacesHere.filter((s) => s.status === 'free').length,
-        }
-      })
-
-      setAreas(combined)
-      setRooms(spacesResult.data.filter((s) => s.area_id === 'thinking_rooms'))
       setLoading(false)
     }
+    load()
+  }, [reloadKey])
 
-    loadData()
+  useEffect(() => {
+    const timer = setInterval(() => setReloadKey((k) => k + 1), 30000)
+    return () => clearInterval(timer)
   }, [])
+
+  function pickSeat(seat) {
+    setSelected(seat)
+    setNotice(null)
+  }
 
   if (loading) return <div className="app"><p>Loading...</p></div>
   if (error) return <div className="app"><p>Error: {error}</p></div>
 
+  const areaById = {}
   const stats = {}
+  const tablesByArea = {}
+
   areas.forEach((a) => {
-    stats[a.id] = a
+    areaById[a.id] = a
+    const here = spaces.filter((s) => s.area_id === a.id)
+    stats[a.id] = {
+      total: here.length,
+      free: here.filter((s) => s.status === 'free').length,
+    }
+
+    if (a.kind === 'seating') {
+      const byTable = {}
+      here.forEach((s) => {
+        if (!byTable[s.table_no]) byTable[s.table_no] = []
+        byTable[s.table_no].push(s)
+      })
+      tablesByArea[a.id] = Object.keys(byTable)
+        .map(Number)
+        .sort((x, y) => x - y)
+        .map((no) => ({
+          tableNo: no,
+          seats: byTable[no].slice().sort((p, q) => p.seat_no - q.seat_no),
+        }))
+    }
   })
 
+  const thinking = spaces.filter((s) => s.area_id === 'thinking_rooms')
+  const charging = spaces.filter((s) => s.area_id === 'charging_spots')
+
   const seatAreas = areas.filter((a) => a.kind === 'seating')
-  const freeSeats = seatAreas.reduce((sum, a) => sum + a.free, 0)
-  const totalSeats = seatAreas.reduce((sum, a) => sum + a.total, 0)
-  const firstAreas = areas.filter((a) => a.floor === 'first')
+  const freeSeats = seatAreas.reduce((sum, a) => sum + stats[a.id].free, 0)
+  const totalSeats = seatAreas.reduce((sum, a) => sum + stats[a.id].total, 0)
+
+  const selArea = selected ? areaById[selected.area_id] : null
 
   return (
-    <div className="app wide">
+    <div className={selected ? 'app wide has-sheet' : 'app wide'}>
       <header className="home-header">
         <div>
           <h1>emptyseat</h1>
@@ -82,35 +97,56 @@ function Home() {
       <div className="floor-tabs">
         <button
           className={floor === 'ground' ? 'tab active' : 'tab'}
-          onClick={() => setFloor('ground')}
+          onClick={() => { setFloor('ground'); setSelected(null) }}
         >
           Ground floor
         </button>
         <button
           className={floor === 'first' ? 'tab active' : 'tab'}
-          onClick={() => setFloor('first')}
+          onClick={() => { setFloor('first'); setSelected(null) }}
         >
           First floor
         </button>
       </div>
 
-      <p className="rotate-hint">Tip: rotate your phone for a bigger plan</p>
+      {notice && <div className="notice">{notice}</div>}
 
-      {floor === 'ground' ? (
-        <div className="plan-wrap">
-          <GroundPlan stats={stats} rooms={rooms} />
-          <div className="legend">
-            <span><span className="dot free"></span>Plenty free</span>
-            <span><span className="dot reserved"></span>Filling up</span>
-            <span><span className="dot occupied"></span>Almost full</span>
-          </div>
-        </div>
-      ) : (
-        <div>
-          {firstAreas.map((area) => (
-            <AreaCard key={area.id} area={area} />
-          ))}
-        </div>
+      <LibraryMap
+        floor={floor}
+        tablesByArea={tablesByArea}
+        stats={stats}
+        thinking={thinking}
+        charging={charging}
+        selectedId={selected ? selected.id : null}
+        onPickSeat={pickSeat}
+        onOpenList={(areaId) => navigate(`/area/${areaId}`)}
+        onNote={setNotice}
+      />
+
+      <div className="legend">
+        <span><span className="dot free"></span>Free</span>
+        <span><span className="dot reserved"></span>Reserved</span>
+        <span><span className="dot occupied"></span>Checked in</span>
+        <span><span className="dot mine"></span>Your pick</span>
+      </div>
+
+      {selected && selArea && (
+        <BookingSheet
+          key={selected.id}
+          space={selected}
+          area={selArea}
+          onClose={() => setSelected(null)}
+          onBooked={() => {
+            setSelected(null)
+            setNotice('Seat reserved. Open My booking to see it and scan the QR code when you arrive.')
+            setReloadKey((k) => k + 1)
+          }}
+          onTaken={() => {
+            setSelected(null)
+            setNotice('Someone just took this seat. Please pick another one.')
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
     </div>
   )
