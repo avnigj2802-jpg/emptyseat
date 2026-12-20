@@ -84,7 +84,12 @@ function BookingSheet({ space, area, onClose, onBooked, onTaken }) {
       group_size: group,
     })
     setBusy(false)
-
+        if (error && error.message.includes('one_booking_at_a_time_per_user')) {
+      sending.current = false
+      setBusy(false)
+      setMessage('You already have an active booking. Cancel it first.')
+      return
+    }
     if (error) {
         setMessage(error.code + ': ' + error.message)
       return

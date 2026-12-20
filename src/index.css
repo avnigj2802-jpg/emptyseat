@@ -511,3 +511,35 @@ a.card {
   cursor: pointer;
 }
 .unavail { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
+.zoommap { position: relative; }
+
+.zoommap.is-dark,
+.zoommap.is-dark [data-act] { cursor: none; }
+.zoommap.is-dark { touch-action: none; }
+
+.dark-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 150px at var(--x, 50%) var(--y, 50%),
+    rgba(255, 236, 190, 0.1) 0%,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(6, 9, 16, 0.97) 100%
+  );
+}
+
+.closed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #1c1f26;
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+.closed-banner .link-btn { color: #ffd98a; }

@@ -4,6 +4,18 @@ import { supabase } from '../supabaseClient'
 import LibraryMap from '../components/LibraryMap.jsx'
 import BookingSheet from '../components/BookingSheet.jsx'
 
+function toMinutes(t) {
+  const [h, m] = t.split(':').map(Number)
+  return h * 60 + m
+}
+
+function clockText(t) {
+  const [h, m] = t.split(':').map(Number)
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return m ? `${h12}:${String(m).padStart(2, '0')} ${suffix}` : `${h12} ${suffix}`
+}
+
 function Home() {
   const navigate = useNavigate()
   const [areas, setAreas] = useState([])
@@ -11,6 +23,7 @@ function Home() {
   const [floor, setFloor] = useState('ground')
   const [selected, setSelected] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [lightsOn, setLightsOn] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -82,6 +95,15 @@ function Home() {
 
   const selArea = selected ? areaById[selected.area_id] : null
 
+  const nowDate = new Date()
+  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes()
+  const sortedByOpen = areas.slice().sort((a, b) => toMinutes(a.opens_at) - toMinutes(b.opens_at))
+  const openMin = areas.length ? toMinutes(sortedByOpen[0].opens_at) : 0
+  const closeMin = areas.length ? Math.max(...areas.map((a) => toMinutes(a.closes_at))) : 1440
+  const opensText = areas.length ? clockText(sortedByOpen[0].opens_at) : ''
+  const forcedDark = new URLSearchParams(window.location.search).get('dark') === '1'
+  const closed = forcedDark || nowMin < openMin || nowMin >= closeMin
+
   return (
     <div className={selected ? 'app wide has-sheet' : 'app wide'}>
       <header className="home-header">
@@ -111,6 +133,19 @@ function Home() {
 
       {notice && <div className="notice">{notice}</div>}
 
+      {closed && (
+        <div className="closed-banner">
+          <span>
+            {forcedDark ? 'Preview: ' : ''}The library is closed. It opens{' '}
+            {nowMin >= closeMin ? 'tomorrow ' : ''}at {opensText}. Move your cursor (or drag your
+            finger) over the map to look around with your light.
+          </span>
+          <button className="link-btn" onClick={() => setLightsOn((v) => !v)}>
+            {lightsOn ? 'Turn the lights off' : 'Turn on the lights'}
+          </button>
+        </div>
+      )}
+
       <LibraryMap
         floor={floor}
         tablesByArea={tablesByArea}
@@ -121,6 +156,7 @@ function Home() {
         onPickSeat={pickSeat}
         onOpenList={(areaId) => navigate(`/area/${areaId}`)}
         onNote={setNotice}
+        dark={closed && !lightsOn}
       />
 
       <div className="legend">

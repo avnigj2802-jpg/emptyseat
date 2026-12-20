@@ -219,9 +219,10 @@ function Pod({ areaId, pod, table }) {
 
 function LibraryMap({
   floor, tablesByArea, stats, thinking, charging,
-  selectedId, onPickSeat, onOpenList, onNote,
+  selectedId, onPickSeat, onOpenList, onNote,dark,
 }) {
   const svgRef = useRef(null)
+  const mapRef = useRef(null)
   const viewRef = useRef({ vb: VB0.slice(), p: 0 })
   const navRef = useRef({ level: 0, areaId: null, tableNo: null })
   const shownArea = useRef(null)
@@ -367,7 +368,11 @@ function LibraryMap({
     }
     zoomOut()
   }
-
+  function moveLight(e) {
+    const box = mapRef.current.getBoundingClientRect()
+    mapRef.current.style.setProperty('--x', `${e.clientX - box.left}px`)
+    mapRef.current.style.setProperty('--y', `${e.clientY - box.top}px`)
+  }
   useEffect(() => {
     if (animRef.current) cancelAnimationFrame(animRef.current)
     if (floor === 'first') {
@@ -432,7 +437,12 @@ function LibraryMap({
         )}
       </div>
 
-      <div className="zoommap">
+      <div
+        className={dark ? 'zoommap is-dark' : 'zoommap'}
+        ref={mapRef}
+        onPointerMove={dark ? moveLight : undefined}
+        onPointerDown={dark ? moveLight : undefined}
+      >
         <svg ref={svgRef} viewBox="40 20 600 410" onClick={onMapClick} role="group" aria-label="Library map">
           <defs>
             <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -583,6 +593,7 @@ function LibraryMap({
             })
           )}
         </svg>
+        {dark && <div className="dark-overlay" />}
       </div>
       <p className="map-hint">{hint}</p>
     </div>
